@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Recent Expenses</h2>
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Paid by</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.description }}</td>
+                                <td>${{ "%.2f"|format(expense.amount) }}</td>
+                                <td>{{ expense.payer.name }}</td>
+                                <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No expenses yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Balances</h2>
+            <a href="{{ url_for('add_expense') }}" class="btn btn-primary">Add Expense</a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                {% for user_id, user_balances in balances.items() %}
+                    {% set user = User.query.get(user_id) %}
+                    {% for other_id, amount in user_balances.items() %}
+                        {% if amount > 0 %}
+                            {% set other_user = User.query.get(other_id) %}
+                            <div class="mb-2">
+                                <strong>{{ user.name }}</strong> owes <strong>{{ other_user.name }}</strong>:
+                                <span class="text-danger">${{ "%.2f"|format(amount) }}</span>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No balances to show.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
